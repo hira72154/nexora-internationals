@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#061022"/>
+      <stop offset="100%" stop-color="#112B54"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg4)"/>
+  <g stroke="#1E40AF" stroke-opacity="0.45" stroke-width="1.5">
+    <polygon points="600,140 810,260 810,500 600,620 390,500 390,260" fill="#0A1A36" fill-opacity="0.7"/>
+    <polygon points="600,200 760,292 760,468 600,560 440,468 440,292" stroke="#38BDF8" stroke-opacity="0.5"/>
+    <polygon points="600,265 705,325 705,435 600,495 495,435 495,325" fill="#133163" stroke="#38BDF8" stroke-width="2"/>
+  </g>
+  <line x1="600" y1="140" x2="600" y2="265" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <line x1="810" y1="260" x2="705" y2="325" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <line x1="810" y1="500" x2="705" y2="435" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <line x1="600" y1="620" x2="600" y2="495" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <line x1="390" y1="500" x2="495" y2="435" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <line x1="390" y1="260" x2="495" y2="325" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <circle cx="600" cy="380" r="24" fill="#38BDF8"/>
+  <text x="115" y="65" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="14" letter-spacing="3">NEXORA ARCHITECTURE PREVIEW // APPLIED INTELLIGENCE</text>
+</svg>

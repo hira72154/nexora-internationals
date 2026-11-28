@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071326"/>
+      <stop offset="100%" stop-color="#0F2547"/>
+    </linearGradient>
+    <pattern id="grid1" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" stroke="#1E40AF" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg1)"/>
+  <rect width="1200" height="750" fill="url(#grid1)"/>
+  <rect x="80" y="90" width="1040" height="570" rx="20" fill="#0B1B36" stroke="#38BDF8" stroke-opacity="0.3" stroke-width="1.5"/>
+  <rect x="115" y="130" width="280" height="490" rx="12" fill="#081429" stroke="#1D4ED8" stroke-opacity="0.4"/>
+  <rect x="140" y="160" width="140" height="14" rx="7" fill="#38BDF8" fill-opacity="0.8"/>
+  <rect x="140" y="192" width="210" height="10" rx="5" fill="#94A3B8" fill-opacity="0.35"/>
+  <rect x="140" y="240" width="230" height="52" rx="8" fill="#132A4F" stroke="#38BDF8" stroke-opacity="0.35"/>
+  <rect x="140" y="310" width="230" height="52" rx="8" fill="#0E203D"/>
+  <rect x="140" y="380" width="230" height="52" rx="8" fill="#0E203D"/>
+  <rect x="140" y="450" width="230" height="52" rx="8" fill="#0E203D"/>
+  <rect x="430" y="130" width="655" height="230" rx="14" fill="#081429" stroke="#38BDF8" stroke-opacity="0.25"/>
+  <path d="M470 305 L560 250 L645 270 L740 195 L835 225 L930 165 L1045 185" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="560" cy="250" r="6" fill="#38BDF8"/>
+  <circle cx="740" cy="195" r="6" fill="#38BDF8"/>
+  <circle cx="930" cy="165" r="6" fill="#38BDF8"/>
+  <rect x="430" y="388" width="315" height="232" rx="14" fill="#081429" stroke="#1D4ED8" stroke-opacity="0.35"/>
+  <rect x="770" y="388" width="315" height="232" rx="14" fill="#081429" stroke="#1D4ED8" stroke-opacity="0.35"/>
+  <circle cx="587" cy="504" r="68" stroke="#1E3A8A" stroke-width="14"/>
+  <path d="M587 436 A68 68 0 1 1 522 524" stroke="#38BDF8" stroke-width="14" stroke-linecap="round"/>
+  <rect x="810" y="435" width="42" height="135" rx="6" fill="#1E3A8A"/>
+  <rect x="875" y="470" width="42" height="100" rx="6" fill="#2563EB"/>
+  <rect x="940" y="415" width="42" height="155" rx="6" fill="#38BDF8"/>
+  <rect x="1005" y="455" width="42" height="115" rx="6" fill="#1D4ED8"/>
+  <text x="115" y="65" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="14" letter-spacing="3">NEXORA ARCHITECTURE PREVIEW // ENTERPRISE CORE</text>
+</svg>

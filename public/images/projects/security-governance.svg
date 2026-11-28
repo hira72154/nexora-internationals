@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050E1E"/>
+      <stop offset="100%" stop-color="#112A52"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg6)"/>
+  <rect x="160" y="140" width="880" height="470" rx="18" fill="#0A1B38" stroke="#38BDF8" stroke-opacity="0.3"/>
+  <rect x="210" y="200" width="360" height="350" rx="12" fill="#071329" stroke="#1D4ED8" stroke-opacity="0.45"/>
+  <rect x="610" y="200" width="380" height="160" rx="12" fill="#0E2347" stroke="#38BDF8" stroke-opacity="0.35"/>
+  <rect x="610" y="390" width="380" height="160" rx="12" fill="#0E2347" stroke="#38BDF8" stroke-opacity="0.35"/>
+  <path d="M250 260 H480 M250 300 H430 M250 340 H500 M250 380 H390 M250 420 H470" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+  <rect x="650" y="240" width="180" height="14" rx="7" fill="#38BDF8" fill-opacity="0.85"/>
+  <rect x="650" y="275" width="290" height="10" rx="5" fill="#94A3B8" fill-opacity="0.4"/>
+  <rect x="650" y="430" width="180" height="14" rx="7" fill="#2563EB"/>
+  <rect x="650" y="465" width="290" height="10" rx="5" fill="#94A3B8" fill-opacity="0.4"/>
+  <text x="115" y="65" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="14" letter-spacing="3">NEXORA ARCHITECTURE PREVIEW // SECURITY &amp; GOVERNANCE</text>
+</svg>

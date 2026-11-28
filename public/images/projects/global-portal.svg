@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071226"/>
+      <stop offset="100%" stop-color="#0E2447"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg5)"/>
+  <rect x="130" y="130" width="940" height="490" rx="20" fill="#091833" stroke="#1D4ED8" stroke-opacity="0.45"/>
+  <rect x="180" y="185" width="260" height="175" rx="12" fill="#0F254A" stroke="#38BDF8" stroke-opacity="0.4"/>
+  <rect x="470" y="185" width="260" height="175" rx="12" fill="#0F254A" stroke="#38BDF8" stroke-opacity="0.4"/>
+  <rect x="760" y="185" width="260" height="175" rx="12" fill="#0F254A" stroke="#38BDF8" stroke-opacity="0.4"/>
+  <rect x="180" y="390" width="840" height="175" rx="12" fill="#0C1E3D" stroke="#1E40AF" stroke-opacity="0.5"/>
+  <path d="M220 480 H980" stroke="#1E3A8A" stroke-width="2"/>
+  <circle cx="310" cy="480" r="14" fill="#38BDF8"/>
+  <circle cx="600" cy="480" r="14" fill="#2563EB"/>
+  <circle cx="890" cy="480" r="14" fill="#38BDF8"/>
+  <text x="115" y="65" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="14" letter-spacing="3">NEXORA ARCHITECTURE PREVIEW // GLOBAL PORTAL</text>
+</svg>

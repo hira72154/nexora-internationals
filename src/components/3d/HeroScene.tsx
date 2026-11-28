@@ -59,45 +59,43 @@ function insidePolygon(
   return inside;
 }
 
-/* -----------------------------------------
-   ORBITAL SYSTEM
------------------------------------------- */
+/* =========================================
+   3D ORBITAL SYSTEM
+========================================= */
 
 function OrbitalSystem({ theme }: SceneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const satelliteRefs = useRef<(THREE.Group | null)[]>([]);
-  const trailRefs = useRef<(THREE.Mesh | null)[]>([]);
-
   const isDark = theme === "dark";
 
   const orbitals = useMemo(
     () => [
       {
-        radiusX: 1.86,
-        radiusY: 1.28,
+        radiusX: 1.88,
+        radiusY: 1.3,
         rotation: [0.75, 0.15, -0.48] as [number, number, number],
         speed: 0.48,
         phase: 0,
         color: "#38bdf8",
-        satelliteSize: 0.065,
+        size: 0.065,
       },
       {
-        radiusX: 1.72,
+        radiusX: 1.74,
         radiusY: 1.48,
         rotation: [-0.65, 0.8, 0.5] as [number, number, number],
         speed: -0.36,
         phase: 2.2,
-        color: "#93c5fd",
-        satelliteSize: 0.045,
+        color: "#0284c7",
+        size: 0.05,
       },
       {
-        radiusX: 1.95,
+        radiusX: 1.96,
         radiusY: 1.12,
         rotation: [1.1, -0.6, 0.25] as [number, number, number],
         speed: 0.28,
         phase: 4.2,
         color: "#67e8f9",
-        satelliteSize: 0.052,
+        size: 0.055,
       },
     ],
     []
@@ -117,11 +115,11 @@ function OrbitalSystem({ theme }: SceneProps) {
           0
         );
 
-        const points = curve.getPoints(240).map(
-          (point) => new THREE.Vector3(point.x, point.y, 0)
+        return new THREE.BufferGeometry().setFromPoints(
+          curve.getPoints(240).map(
+            (point) => new THREE.Vector3(point.x, point.y, 0)
+          )
         );
-
-        return new THREE.BufferGeometry().setFromPoints(points);
       }),
     [orbitals]
   );
@@ -139,21 +137,14 @@ function OrbitalSystem({ theme }: SceneProps) {
 
     orbitals.forEach((orbit, index) => {
       const angle = time * orbit.speed + orbit.phase;
-
-      const x = Math.cos(angle) * orbit.radiusX;
-      const y = Math.sin(angle) * orbit.radiusY;
-
       const satellite = satelliteRefs.current[index];
 
       if (satellite) {
-        satellite.position.set(x, y, 0);
-      }
-
-      const trail = trailRefs.current[index];
-
-      if (trail) {
-        trail.rotation.z = angle;
-        trail.scale.x = 0.7 + Math.sin(time * 2 + index) * 0.12;
+        satellite.position.set(
+          Math.cos(angle) * orbit.radiusX,
+          Math.sin(angle) * orbit.radiusY,
+          0
+        );
       }
     });
   });
@@ -161,34 +152,31 @@ function OrbitalSystem({ theme }: SceneProps) {
   return (
     <group ref={groupRef}>
       {orbitals.map((orbit, index) => (
-        <group
-          key={index}
-          rotation={orbit.rotation}
-        >
-          {/* Elliptical orbital path */}
-          <line geometry={orbitGeometries[index]}>
+        <group key={index} rotation={orbit.rotation}>
+          {/* Main elliptical orbit */}
+          <lineSegments geometry={orbitGeometries[index]}>
             <lineBasicMaterial
               color={orbit.color}
               transparent
-              opacity={isDark ? 0.48 : 0.36}
+              opacity={isDark ? 0.75 : 0.95}
               depthWrite={false}
+              toneMapped={false}
             />
-          </line>
+          </lineSegments>
 
-          {/* Inner luminous orbital path */}
-          <mesh
-            ref={(node) => {
-              trailRefs.current[index] = node;
-            }}
-            position={[0, 0, 0.006]}
+          {/* Soft outer orbital layer */}
+          <lineSegments
+            geometry={orbitGeometries[index]}
+            scale={1.012}
           >
-            <torusGeometry args={[1, 0.003, 4, 160]} />
-            <meshBasicMaterial
+            <lineBasicMaterial
               color={orbit.color}
               transparent
-              opacity={0.32}
+              opacity={isDark ? 0.2 : 0.35}
+              depthWrite={false}
+              toneMapped={false}
             />
-          </mesh>
+          </lineSegments>
 
           {/* Moving satellite */}
           <group
@@ -196,30 +184,28 @@ function OrbitalSystem({ theme }: SceneProps) {
               satelliteRefs.current[index] = node;
             }}
           >
-            {/* Main satellite */}
             <mesh>
-              <sphereGeometry
-                args={[orbit.satelliteSize, 24, 24]}
+              <sphereGeometry args={[orbit.size, 24, 24]} />
+              <meshBasicMaterial
+                color={orbit.color}
+                toneMapped={false}
               />
-              <meshBasicMaterial color={orbit.color} />
             </mesh>
 
             {/* Satellite glow */}
-            <mesh scale={2.8}>
-              <sphereGeometry
-                args={[orbit.satelliteSize, 20, 20]}
-              />
+            <mesh scale={2.5}>
+              <sphereGeometry args={[orbit.size, 20, 20]} />
               <meshBasicMaterial
                 color={orbit.color}
                 transparent
-                opacity={0.16}
+                opacity={0.2}
                 depthWrite={false}
+                toneMapped={false}
               />
             </mesh>
 
-            {/* Small satellite core */}
             <mesh scale={0.35}>
-              <sphereGeometry args={[orbit.satelliteSize, 16, 16]} />
+              <sphereGeometry args={[orbit.size, 16, 16]} />
               <meshBasicMaterial color="#ffffff" />
             </mesh>
           </group>
@@ -229,9 +215,9 @@ function OrbitalSystem({ theme }: SceneProps) {
   );
 }
 
-/* -----------------------------------------
-   ANIMATED DIGITAL GLOBE
------------------------------------------- */
+/* =========================================
+   DIGITAL GLOBE
+========================================= */
 
 function DigitalGlobe({ theme }: SceneProps) {
   const globeRef = useRef<THREE.Group>(null);
@@ -245,10 +231,10 @@ function DigitalGlobe({ theme }: SceneProps) {
   const colors = useMemo(
     () => ({
       ocean: isDark ? "#082b55" : "#a8c9e9",
-      grid: isDark ? "#38bdf8" : "#155799",
+      grid: isDark ? "#38bdf8" : "#0875c9",
       land: isDark ? "#65c9ff" : "#155799",
-      network: isDark ? "#7dd3fc" : "#2563eb",
-      glow: isDark ? "#0284c7" : "#60a5fa",
+      network: isDark ? "#7dd3fc" : "#0875c9",
+      glow: isDark ? "#0284c7" : "#38bdf8",
       particles: isDark ? "#bae6fd" : "#2563eb",
       accent: isDark ? "#67e8f9" : "#0875c9",
     }),
@@ -288,7 +274,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     return makeGeometry(vertices);
   }, []);
 
-  // Digital continents.
+  // Digital continent points.
   const landGeometry = useMemo(() => {
     const polygons: GeoPoint[][] = [
       [
@@ -338,7 +324,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     return makeGeometry(positions);
   }, []);
 
-  // Network nodes and connections.
+  // Global network connections.
   const network = useMemo(() => {
     const count = 220;
     const positions: THREE.Vector3[] = [];
@@ -390,7 +376,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     };
   }, []);
 
-  // Curved data routes.
+  // Curved global data routes.
   const routesGeometry = useMemo(() => {
     const routes: [GeoPoint, GeoPoint][] = [
       [[40, -74], [51, 0]],
@@ -457,7 +443,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     return makeGeometry(Array.from(positions));
   }, []);
 
-  // Main animation.
+  // Smooth globe animation.
   useFrame((state, delta) => {
     const time = state.clock.getElapsedTime();
     const smooth = Math.min(1, delta * 2.5);
@@ -495,13 +481,14 @@ function DigitalGlobe({ theme }: SceneProps) {
 
     if (networkMaterialRef.current) {
       networkMaterialRef.current.opacity =
-        (isDark ? 0.35 : 0.25) +
+        (isDark ? 0.35 : 0.28) +
         Math.sin(time * 1.5) * 0.06;
     }
   });
 
   return (
     <>
+      {/* Lighting */}
       <ambientLight intensity={isDark ? 0.65 : 0.9} />
 
       <directionalLight
@@ -533,19 +520,20 @@ function DigitalGlobe({ theme }: SceneProps) {
           color={colors.particles}
           size={0.022}
           transparent
-          opacity={isDark ? 0.65 : 0.4}
+          opacity={isDark ? 0.65 : 0.45}
           sizeAttenuation
           depthWrite={false}
         />
       </points>
 
-      {/* Animated orbital system */}
+      {/* 3D orbitals */}
       <OrbitalSystem theme={theme} />
 
-      {/* Main globe */}
+      {/* Main rotating globe */}
       <group ref={globeRef}>
         <mesh ref={coreRef}>
           <sphereGeometry args={[1.24, 96, 96]} />
+
           <meshPhysicalMaterial
             color={colors.ocean}
             metalness={0.48}
@@ -560,6 +548,7 @@ function DigitalGlobe({ theme }: SceneProps) {
         {/* Atmosphere */}
         <mesh ref={atmosphereRef} scale={1.075}>
           <sphereGeometry args={[1.24, 64, 64]} />
+
           <meshBasicMaterial
             color={colors.glow}
             transparent
@@ -569,12 +558,12 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </mesh>
 
-        {/* Geographic grid */}
+        {/* Latitude and longitude circles */}
         <lineSegments geometry={gridGeometry}>
           <lineBasicMaterial
             color={colors.grid}
             transparent
-            opacity={isDark ? 0.55 : 0.4}
+            opacity={isDark ? 0.55 : 0.48}
             depthWrite={false}
           />
         </lineSegments>
@@ -591,39 +580,40 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </points>
 
-        {/* Network connections */}
+        {/* Network wires */}
         <lineSegments geometry={network.links}>
           <lineBasicMaterial
+            ref={networkMaterialRef}
             color={colors.network}
             transparent
-            opacity={isDark ? 0.35 : 0.25}
+            opacity={isDark ? 0.35 : 0.28}
             depthWrite={false}
           />
         </lineSegments>
 
-        {/* Network nodes */}
+        {/* Network connection nodes */}
         <points geometry={network.nodes}>
           <pointsMaterial
             color={colors.network}
             size={0.035}
             transparent
-            opacity={isDark ? 0.95 : 0.78}
+            opacity={isDark ? 0.95 : 0.8}
             sizeAttenuation
             depthWrite={false}
           />
         </points>
 
-        {/* Animated curved routes */}
+        {/* Curved data routes */}
         <lineSegments geometry={routesGeometry}>
           <lineBasicMaterial
             color={colors.accent}
             transparent
-            opacity={isDark ? 0.9 : 0.72}
+            opacity={isDark ? 0.9 : 0.78}
             depthWrite={false}
           />
         </lineSegments>
 
-        {/* Glowing connection markers */}
+        {/* Glowing global markers */}
         {[
           [40, -74],
           [51, 0],

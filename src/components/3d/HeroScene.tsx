@@ -59,11 +59,186 @@ function insidePolygon(
   return inside;
 }
 
+/* -----------------------------------------
+   ORBITAL SYSTEM
+------------------------------------------ */
+
+function OrbitalSystem({ theme }: SceneProps) {
+  const groupRef = useRef<THREE.Group>(null);
+  const satelliteRefs = useRef<(THREE.Group | null)[]>([]);
+  const trailRefs = useRef<(THREE.Mesh | null)[]>([]);
+
+  const isDark = theme === "dark";
+
+  const orbitals = useMemo(
+    () => [
+      {
+        radiusX: 1.86,
+        radiusY: 1.28,
+        rotation: [0.75, 0.15, -0.48] as [number, number, number],
+        speed: 0.48,
+        phase: 0,
+        color: "#38bdf8",
+        satelliteSize: 0.065,
+      },
+      {
+        radiusX: 1.72,
+        radiusY: 1.48,
+        rotation: [-0.65, 0.8, 0.5] as [number, number, number],
+        speed: -0.36,
+        phase: 2.2,
+        color: "#93c5fd",
+        satelliteSize: 0.045,
+      },
+      {
+        radiusX: 1.95,
+        radiusY: 1.12,
+        rotation: [1.1, -0.6, 0.25] as [number, number, number],
+        speed: 0.28,
+        phase: 4.2,
+        color: "#67e8f9",
+        satelliteSize: 0.052,
+      },
+    ],
+    []
+  );
+
+  const orbitGeometries = useMemo(
+    () =>
+      orbitals.map((orbit) => {
+        const curve = new THREE.EllipseCurve(
+          0,
+          0,
+          orbit.radiusX,
+          orbit.radiusY,
+          0,
+          Math.PI * 2,
+          false,
+          0
+        );
+
+        const points = curve.getPoints(240).map(
+          (point) => new THREE.Vector3(point.x, point.y, 0)
+        );
+
+        return new THREE.BufferGeometry().setFromPoints(points);
+      }),
+    [orbitals]
+  );
+
+  useFrame((state) => {
+    const time = state.clock.getElapsedTime();
+
+    if (groupRef.current) {
+      groupRef.current.rotation.y =
+        Math.sin(time * 0.12) * 0.045;
+
+      groupRef.current.rotation.x =
+        Math.sin(time * 0.16) * 0.035;
+    }
+
+    orbitals.forEach((orbit, index) => {
+      const angle = time * orbit.speed + orbit.phase;
+
+      const x = Math.cos(angle) * orbit.radiusX;
+      const y = Math.sin(angle) * orbit.radiusY;
+
+      const satellite = satelliteRefs.current[index];
+
+      if (satellite) {
+        satellite.position.set(x, y, 0);
+      }
+
+      const trail = trailRefs.current[index];
+
+      if (trail) {
+        trail.rotation.z = angle;
+        trail.scale.x = 0.7 + Math.sin(time * 2 + index) * 0.12;
+      }
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {orbitals.map((orbit, index) => (
+        <group
+          key={index}
+          rotation={orbit.rotation}
+        >
+          {/* Elliptical orbital path */}
+          <line geometry={orbitGeometries[index]}>
+            <lineBasicMaterial
+              color={orbit.color}
+              transparent
+              opacity={isDark ? 0.48 : 0.36}
+              depthWrite={false}
+            />
+          </line>
+
+          {/* Inner luminous orbital path */}
+          <mesh
+            ref={(node) => {
+              trailRefs.current[index] = node;
+            }}
+            position={[0, 0, 0.006]}
+          >
+            <torusGeometry args={[1, 0.003, 4, 160]} />
+            <meshBasicMaterial
+              color={orbit.color}
+              transparent
+              opacity={0.32}
+            />
+          </mesh>
+
+          {/* Moving satellite */}
+          <group
+            ref={(node) => {
+              satelliteRefs.current[index] = node;
+            }}
+          >
+            {/* Main satellite */}
+            <mesh>
+              <sphereGeometry
+                args={[orbit.satelliteSize, 24, 24]}
+              />
+              <meshBasicMaterial color={orbit.color} />
+            </mesh>
+
+            {/* Satellite glow */}
+            <mesh scale={2.8}>
+              <sphereGeometry
+                args={[orbit.satelliteSize, 20, 20]}
+              />
+              <meshBasicMaterial
+                color={orbit.color}
+                transparent
+                opacity={0.16}
+                depthWrite={false}
+              />
+            </mesh>
+
+            {/* Small satellite core */}
+            <mesh scale={0.35}>
+              <sphereGeometry args={[orbit.satelliteSize, 16, 16]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+          </group>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/* -----------------------------------------
+   ANIMATED DIGITAL GLOBE
+------------------------------------------ */
+
 function DigitalGlobe({ theme }: SceneProps) {
   const globeRef = useRef<THREE.Group>(null);
   const atmosphereRef = useRef<THREE.Mesh>(null);
   const particlesRef = useRef<THREE.Points>(null);
   const coreRef = useRef<THREE.Mesh>(null);
+  const networkMaterialRef = useRef<THREE.LineBasicMaterial>(null);
 
   const isDark = theme === "dark";
 
@@ -80,13 +255,12 @@ function DigitalGlobe({ theme }: SceneProps) {
     [isDark]
   );
 
-  // Latitude and longitude circular grid.
+  // Latitude and longitude grid.
   const gridGeometry = useMemo(() => {
     const vertices: number[] = [];
     const radius = 1.258;
     const steps = 120;
 
-    // Horizontal latitude circles.
     for (let lat = -75; lat <= 75; lat += 10) {
       for (let i = 0; i < steps; i++) {
         const lon1 = (i / steps) * 360 - 180;
@@ -99,7 +273,6 @@ function DigitalGlobe({ theme }: SceneProps) {
       }
     }
 
-    // Vertical longitude circles.
     for (let lon = -180; lon < 180; lon += 10) {
       for (let i = 0; i < steps; i++) {
         const lat1 = (i / steps) * 180 - 90;
@@ -115,7 +288,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     return makeGeometry(vertices);
   }, []);
 
-  // Digital continent patterns.
+  // Digital continents.
   const landGeometry = useMemo(() => {
     const polygons: GeoPoint[][] = [
       [
@@ -165,7 +338,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     return makeGeometry(positions);
   }, []);
 
-  // Global interconnected network.
+  // Network nodes and connections.
   const network = useMemo(() => {
     const count = 220;
     const positions: THREE.Vector3[] = [];
@@ -217,7 +390,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     };
   }, []);
 
-  // Curved global data connections.
+  // Curved data routes.
   const routesGeometry = useMemo(() => {
     const routes: [GeoPoint, GeoPoint][] = [
       [[40, -74], [51, 0]],
@@ -267,7 +440,7 @@ function DigitalGlobe({ theme }: SceneProps) {
     const positions = new Float32Array(count * 3);
 
     for (let i = 0; i < count; i++) {
-      const radius = 2.0 + ((i * 29) % 100) / 100 * 1.2;
+      const radius = 2 + ((i * 29) % 100) / 100 * 1.2;
       const theta = i * 2.3999632;
       const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
 
@@ -284,14 +457,14 @@ function DigitalGlobe({ theme }: SceneProps) {
     return makeGeometry(Array.from(positions));
   }, []);
 
-  // Globe animation and mouse interaction.
+  // Main animation.
   useFrame((state, delta) => {
     const time = state.clock.getElapsedTime();
     const smooth = Math.min(1, delta * 2.5);
 
     if (globeRef.current) {
       const targetX = state.pointer.y * 0.2;
-      const targetY = state.pointer.x * 0.28 + time * 0.055;
+      const targetY = state.pointer.x * 0.28 + time * 0.065;
 
       globeRef.current.rotation.x = THREE.MathUtils.lerp(
         globeRef.current.rotation.x,
@@ -307,23 +480,28 @@ function DigitalGlobe({ theme }: SceneProps) {
     }
 
     if (atmosphereRef.current) {
-      const pulse = 1 + Math.sin(time * 1.1) * 0.009;
+      const pulse = 1 + Math.sin(time * 1.1) * 0.012;
       atmosphereRef.current.scale.setScalar(pulse);
     }
 
     if (coreRef.current) {
-      const pulse = 1 + Math.sin(time * 0.8) * 0.003;
+      const pulse = 1 + Math.sin(time * 0.8) * 0.004;
       coreRef.current.scale.setScalar(pulse);
     }
 
     if (particlesRef.current) {
       particlesRef.current.rotation.y = time * 0.012;
     }
+
+    if (networkMaterialRef.current) {
+      networkMaterialRef.current.opacity =
+        (isDark ? 0.35 : 0.25) +
+        Math.sin(time * 1.5) * 0.06;
+    }
   });
 
   return (
     <>
-      {/* Scene lighting */}
       <ambientLight intensity={isDark ? 0.65 : 0.9} />
 
       <directionalLight
@@ -346,7 +524,7 @@ function DigitalGlobe({ theme }: SceneProps) {
         distance={7}
       />
 
-      {/* Floating background particles */}
+      {/* Background particles */}
       <points
         ref={particlesRef}
         geometry={particleGeometry}
@@ -361,12 +539,13 @@ function DigitalGlobe({ theme }: SceneProps) {
         />
       </points>
 
-      <group ref={globeRef}>
+      {/* Animated orbital system */}
+      <OrbitalSystem theme={theme} />
 
-        {/* Main 3D globe */}
+      {/* Main globe */}
+      <group ref={globeRef}>
         <mesh ref={coreRef}>
           <sphereGeometry args={[1.24, 96, 96]} />
-
           <meshPhysicalMaterial
             color={colors.ocean}
             metalness={0.48}
@@ -378,13 +557,9 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </mesh>
 
-        {/* Atmospheric outer shell */}
-        <mesh
-          ref={atmosphereRef}
-          scale={1.075}
-        >
+        {/* Atmosphere */}
+        <mesh ref={atmosphereRef} scale={1.075}>
           <sphereGeometry args={[1.24, 64, 64]} />
-
           <meshBasicMaterial
             color={colors.glow}
             transparent
@@ -394,7 +569,7 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </mesh>
 
-        {/* Latitude and longitude grid circles */}
+        {/* Geographic grid */}
         <lineSegments geometry={gridGeometry}>
           <lineBasicMaterial
             color={colors.grid}
@@ -404,7 +579,7 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </lineSegments>
 
-        {/* Digital continent dots */}
+        {/* Digital continents */}
         <points geometry={landGeometry}>
           <pointsMaterial
             color={colors.land}
@@ -416,12 +591,12 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </points>
 
-        {/* Interconnected 3D network wires */}
+        {/* Network connections */}
         <lineSegments geometry={network.links}>
           <lineBasicMaterial
             color={colors.network}
             transparent
-            opacity={isDark ? 0.42 : 0.3}
+            opacity={isDark ? 0.35 : 0.25}
             depthWrite={false}
           />
         </lineSegments>
@@ -438,7 +613,7 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </points>
 
-        {/* Curved data routes */}
+        {/* Animated curved routes */}
         <lineSegments geometry={routesGeometry}>
           <lineBasicMaterial
             color={colors.accent}
@@ -448,7 +623,7 @@ function DigitalGlobe({ theme }: SceneProps) {
           />
         </lineSegments>
 
-        {/* Glowing global connection markers */}
+        {/* Glowing connection markers */}
         {[
           [40, -74],
           [51, 0],
@@ -461,10 +636,7 @@ function DigitalGlobe({ theme }: SceneProps) {
           const position = globePoint(lat, lon, 1.315);
 
           return (
-            <group
-              key={index}
-              position={position}
-            >
+            <group key={index} position={position}>
               <mesh>
                 <sphereGeometry args={[0.035, 20, 20]} />
                 <meshBasicMaterial color={colors.accent} />
@@ -482,7 +654,6 @@ function DigitalGlobe({ theme }: SceneProps) {
             </group>
           );
         })}
-
       </group>
     </>
   );
